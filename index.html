@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 產業應用研究工具</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+    background: #fafaf7;
+    color: #1a1a1a;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 880px; margin: 0 auto; }
+
+  header { margin-bottom: 32px; }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .subtitle { color: #666; font-size: 14px; }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 14px 16px;
+    border: 1px solid #e0e0d8;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+    font-family: inherit;
+  }
+
+  .input-row input:focus {
+    outline: none;
+    border-color: #1a1a1a;
+  }
+
+  .input-row button {
+    padding: 14px 28px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .input-row button:hover:not(:disabled) { background: #333; }
+  .input-row button:disabled { background: #999; cursor: not-allowed; }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .quick-tags span {
+    padding: 6px 14px;
+    background: #fff;
+    border: 1px solid #e0e0d8;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+  }
+
+  .quick-tags span:hover {
+    background: #1a1a1a;
+    color: #fff;
+    border-color: #1a1a1a;
+  }
+
+  .status {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    display: none;
+  }
+
+  .status.loading {
+    display: block;
+    background: #f0f0e8;
+    color: #555;
+  }
+
+  .status.error {
+    display: block;
+    background: #fde8e8;
+    color: #b91c1c;
+    border: 1px solid #f5c2c2;
+  }
+
+  .results { display: none; }
+  .results.show { display: block; }
+
+  .section { margin-bottom: 36px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e8e8e0;
+  }
+
+  .industry-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 16px;
+  }
+
+  .case-card {
+    background: #fff;
+    border: 1px solid #ececde;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .case-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .case-scene { font-size: 13px; color: #666; margin-bottom: 12px; }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: #f0f0e8;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #444;
+    letter-spacing: 0.02em;
+  }
+
+  .badge.llm { background: #e8f0ff; color: #1d4ed8; }
+  .badge.rag { background: #fef3c7; color: #92400e; }
+  .badge.agent { background: #dcfce7; color: #166534; }
+
+  .case-detail { font-size: 13px; margin-top: 8px; }
+  .case-detail .label { color: #999; margin-right: 6px; }
+
+  .challenges { display: grid; gap: 12px; }
+
+  .challenge-item {
+    background: #fff;
+    border: 1px solid #ececde;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  .challenge-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .challenge-desc { font-size: 13px; color: #666; }
+
+  .evaluation {
+    background: #fff;
+    border: 1px solid #ececde;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .eval-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0e8;
+  }
+
+  .eval-row:last-child { border-bottom: none; }
+
+  .eval-label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .eval-value { font-size: 14px; color: #1a1a1a; }
+
+  .barrier-low { color: #166534; font-weight: 600; }
+  .barrier-mid { color: #b45309; font-weight: 600; }
+  .barrier-high { color: #b91c1c; font-weight: 600; }
+
+  .footer-note {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>AI Agent 產業應用研究工具</h1>
+    <p class="subtitle">輸入產業名稱，自動生成 AI Agent 應用案例與導入評估報告</p>
+  </header>
+
+  <div class="input-row">
+    <input type="text" id="industry" placeholder="輸入產業名稱，例如：金融、製造、零售">
+    <button id="researchBtn">開始研究</button>
+  </div>
+
+  <div class="quick-tags" id="quickTags"></div>
+
+  <div class="status" id="status"></div>
+
+  <div class="results" id="results">
+    <div class="industry-name" id="industryName"></div>
+
+    <div class="section">
+      <div class="section-title">一、應用案例</div>
+      <div class="cases" id="casesContainer"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">二、共同挑戰</div>
+      <div class="challenges" id="challengesContainer"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">三、導入評估</div>
+      <div class="evaluation" id="evaluationContainer"></div>
+    </div>
+  </div>
+
+  <p class="footer-note">由 Claude API 驅動 ・ Sonnet 4 模型</p>
+</div>
+
+<script>
+  const QUICK_TAGS = ['零售', '金融', '製造', '醫療', '教育', '法律', '物流'];
+  const API_ENDPOINT = '/api/research';
+
+  function $(id) { return document.getElementById(id); }
+
+  function renderQuickTags() {
+    const container = $('quickTags');
+    QUICK_TAGS.forEach(tag => {
+      const span = document.createElement('span');
+      span.textContent = tag;
+      span.addEventListener('click', () => {
+        $('industry').value = tag;
+      });
+      container.appendChild(span);
+    });
+  }
+
+  function showStatus(message, type) {
+    const status = $('status');
+    status.textContent = message;
+    status.className = 'status ' + type;
+  }
+
+  function hideStatus() {
+    $('status').className = 'status';
+  }
+
+  function escapeHtml(text) {
+    if (text == null) return '';
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function techBadges(tech) {
+    if (!tech) return '';
+    const parts = String(tech).split(/[\/、,，]/).map(s => s.trim()).filter(Boolean);
+    return parts.map(p => {
+      const lower = p.toLowerCase();
+      let cls = 'badge';
+      if (lower.includes('llm')) cls += ' llm';
+      else if (lower.includes('rag')) cls += ' rag';
+      else if (lower.includes('agent')) cls += ' agent';
+      return `<span class="${cls}">${escapeHtml(p)}</span>`;
+    }).join('');
+  }
+
+  function toolBadges(tools) {
+    if (!tools) return '';
+    const parts = String(tools).split(/[\/、,，]/).map(s => s.trim()).filter(Boolean);
+    return parts.map(p => `<span class="badge">${escapeHtml(p)}</span>`).join(' ');
+  }
+
+  function renderCases(cases) {
+    const container = $('casesContainer');
+    container.innerHTML = '';
+    if (!Array.isArray(cases)) return;
+    cases.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'case-card';
+      card.innerHTML = `
+        <div class="case-name">${escapeHtml(c.name)}</div>
+        <div class="case-scene">${escapeHtml(c.scene)}</div>
+        <div class="badges">${techBadges(c.tech)}</div>
+        <div class="case-detail"><span class="label">問題：</span>${escapeHtml(c.problem)}</div>
+        <div class="case-detail"><span class="label">效果：</span>${escapeHtml(c.result)}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function renderChallenges(challenges) {
+    const container = $('challengesContainer');
+    container.innerHTML = '';
+    if (!Array.isArray(challenges)) return;
+    challenges.forEach(ch => {
+      const item = document.createElement('div');
+      item.className = 'challenge-item';
+      item.innerHTML = `
+        <div class="challenge-title">${escapeHtml(ch.title)}</div>
+        <div class="challenge-desc">${escapeHtml(ch.desc)}</div>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  function barrierClass(text) {
+    if (!text) return '';
+    if (text.includes('低')) return 'barrier-low';
+    if (text.includes('中')) return 'barrier-mid';
+    if (text.includes('高')) return 'barrier-high';
+    return '';
+  }
+
+  function renderEvaluation(evaluation) {
+    const container = $('evaluationContainer');
+    container.innerHTML = '';
+    if (!evaluation) return;
+    const barrierCls = barrierClass(evaluation.barrier);
+    container.innerHTML = `
+      <div class="eval-row">
+        <div class="eval-label">技術門檻</div>
+        <div class="eval-value ${barrierCls}">${escapeHtml(evaluation.barrier)}</div>
+      </div>
+      <div class="eval-row">
+        <div class="eval-label">優先導入場景</div>
+        <div class="eval-value">${escapeHtml(evaluation.priority_scene)}</div>
+      </div>
+      <div class="eval-row">
+        <div class="eval-label">建議工具與框架</div>
+        <div class="eval-value">${toolBadges(evaluation.tools)}</div>
+      </div>
+    `;
+  }
+
+  function parseJsonLoose(text) {
+    if (!text) throw new Error('回傳內容為空');
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      const match = text.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('無法從回傳內容中解析出 JSON');
+      return JSON.parse(match[0]);
+    }
+  }
+
+  async function callBackend(industry) {
+    const response = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ industry })
+    });
+
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch (_) {
+      payload = null;
+    }
+
+    if (!response.ok) {
+      const message = payload?.error || `HTTP ${response.status}`;
+      throw new Error(message);
+    }
+
+    if (!payload || typeof payload.text !== 'string') {
+      throw new Error('伺服器回應格式錯誤');
+    }
+    return payload.text;
+  }
+
+  async function research() {
+    const industry = $('industry').value.trim();
+    if (!industry) {
+      showStatus('請輸入產業名稱', 'error');
+      return;
+    }
+
+    const btn = $('researchBtn');
+    btn.disabled = true;
+    btn.textContent = '研究中…';
+    $('results').classList.remove('show');
+    showStatus(`正在研究「${industry}」產業，請稍候…`, 'loading');
+
+    try {
+      const rawText = await callBackend(industry);
+      const report = parseJsonLoose(rawText);
+
+      $('industryName').textContent = report.industry || industry;
+      renderCases(report.cases);
+      renderChallenges(report.challenges);
+      renderEvaluation(report.evaluation);
+
+      $('results').classList.add('show');
+      hideStatus();
+    } catch (err) {
+      console.error(err);
+      showStatus(`研究失敗：${err.message}`, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '開始研究';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuickTags();
+    $('researchBtn').addEventListener('click', research);
+    $('industry').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') research();
+    });
+  });
+</script>
+</body>
+</html>
